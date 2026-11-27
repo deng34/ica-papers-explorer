@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICA Papers Explorer (2018–2026)</title>
+<!--FONTS-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400..700&amp;family=Newsreader:opsz,wght@6..72,400..700&amp;display=swap" rel="stylesheet">
+<!--/FONTS-->
+<style>
+:root{
+  /* layout: a reference book. Each section is a 220px label column (heading, how to read it) beside its chart;
+     search results are set like a bibliography with the year in the gutter. No cards: rules and white space. */
+  --bg:#f8f9fb; --surface:#f8f9fb; --field:#ffffff; --ink:#14181f; --ink2:#414956; --muted:#677080; --line:#dcdfe6; --soft:#eceef3;
+  --accent:#2a78d6; --link:#1d5fbf; --up:#2a78d6; --down:#e34948; --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a;
+  --display:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --body:"Libre Franklin","Helvetica Neue",Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181c; --surface:#16181c; --field:#1e2127; --ink:#ecebe7; --ink2:#c2c4ca; --muted:#8d919b; --line:#2d3139; --soft:#22252c;
+    --accent:#3987e5; --link:#74aef2; --up:#3987e5; --down:#e66767; --c1:#3987e5; --c2:#d95926; --c3:#199e70; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181c; --surface:#16181c; --field:#1e2127; --ink:#ecebe7; --ink2:#c2c4ca; --muted:#8d919b; --line:#2d3139; --soft:#22252c;
+  --accent:#3987e5; --link:#74aef2; --up:#3987e5; --down:#e66767; --c1:#3987e5; --c2:#d95926; --c3:#199e70; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;font-variant-numeric:lining-nums}
+a{color:var(--link)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;gap:0 36px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;padding-top:15px}
+.brand{font-family:var(--display);font-weight:600;font-size:23px;line-height:1.2;letter-spacing:-.008em;padding-bottom:12px;white-space:nowrap}
+.brand span{font-weight:400;color:var(--muted)}
+nav.tabs{display:flex;gap:0 28px;flex-wrap:wrap}
+nav.tabs a{padding:3px 0 12px;margin-bottom:-1px;border-bottom:2px solid transparent;text-decoration:none;color:var(--ink2);font-size:14.5px;font-weight:500;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+main{padding:0 0 64px}
+.view{display:none}.view.on{display:block}
+
+/* sections: label column + content */
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px 48px;padding:32px 0 36px;border-top:1px solid var(--line)}
+.view>.sec:first-of-type{border-top:0}
+.sec>header h2{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.18;letter-spacing:-.005em;margin:0 0 9px;text-wrap:balance}
+.sec>header p{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 7px;max-width:44em}
+.sec.wide>header{grid-column:1/-1;display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 48px;align-items:start}
+.sec.wide>.body{grid-column:1/-1}
+h3{font-size:14px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.foot{border-top:1px solid var(--line);margin:36px 0 0;padding:16px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.foot span{display:block;max-width:76ch}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:0 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+dl.keys{margin-top:2px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:0;font-size:13px;color:var(--muted);align-items:baseline}
+dl.keys dd{margin:0}
+
+/* controls */
+.btn,select{padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field);cursor:pointer;max-width:100%}
+.btn:hover,select:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.controls{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;font-size:14px}
+.controls label{display:flex;gap:7px;align-items:center;min-width:0;max-width:100%}
+.controls select{min-width:0;padding:7px 9px}
+.chips{display:flex;gap:6px 16px;flex-wrap:wrap;margin:12px 0 0;align-items:baseline;font-size:13.5px;color:var(--muted)}
+.chip{background:none;border:0;border-bottom:1px dotted var(--muted);padding:0 0 1px;cursor:pointer;font-size:13.5px;color:var(--ink2)}
+.chip:hover{color:var(--link);border-bottom-color:var(--link)}
+.linkbtn{background:none;border:0;padding:0;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+
+/* search */
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:34px}
+.searchbar input[type=search]{flex:1 1 320px;min-width:0;padding:13px 16px;border:1px solid var(--line);border-radius:6px;background:var(--field);font-size:17px}
+.searchbar input[type=search]:focus{border-color:var(--ink2)}
+.resultbar{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:flex-end;margin:30px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.resultbar .count{font-size:14.5px;color:var(--ink2)}
+.resultbar .count b{font-family:var(--display);font-size:26px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums lining-nums;margin-right:2px}
+.yearbars{display:flex;gap:4px;align-items:flex-end;height:68px}
+.yearbars div{width:34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--muted);cursor:default;font-variant-numeric:tabular-nums}
+.yearbars b{font-weight:500;color:var(--ink2);margin-bottom:2px}
+.yearbars i{display:block;flex:none;width:18px;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px}
+ol.papers{list-style:none;margin:0;padding:0}
+ol.papers li{border-bottom:1px solid var(--line)}
+.paper-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 16px;width:100%;text-align:left;background:none;border:0;padding:15px 0 14px;cursor:pointer}
+.paper-head .yr{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums lining-nums;padding-top:5px}
+.ptitle{display:block;font-family:var(--display);font-size:19.5px;line-height:1.26;font-weight:500;max-width:44em;text-wrap:pretty}
+.paper-head:hover .ptitle{color:var(--link)}
+.pauth{display:block;font-size:14px;color:var(--ink2);margin-top:5px;overflow-wrap:anywhere}
+.pmeta{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.pdetail{margin:0 0 18px 68px;font-size:14px;overflow-wrap:anywhere}
+.pdetail dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 14px;margin:0}
+.pdetail dt{color:var(--muted)}.pdetail dd{margin:0}
+.pdetail .abs{white-space:pre-wrap;margin-top:14px;max-width:46em;color:var(--ink2);line-height:1.55}
+.more{display:flex;justify-content:center;margin:20px 0 36px}
+
+/* charts */
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg.chart text{font-family:var(--body);fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums lining-nums}
+svg.chart .val{fill:var(--ink);font-size:11.5px}
+svg.chart .lbl{fill:var(--ink2);font-size:10.5px}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .hit{fill:transparent;cursor:crosshair}
+svg.chart .hit:hover+.hov{opacity:1}
+.grid-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 30px}
+.grid-sm.four{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.sm h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;margin:0 0 3px}
+.sm h3 span{font-weight:400;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.45;padding:6px 9px;border-radius:5px;max-width:280px;display:none;white-space:pre-line;font-variant-numeric:tabular-nums lining-nums}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(120px,250px) 1fr 66px;gap:12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--soft);font-size:13.5px}
+.row .nm{overflow-wrap:anywhere;line-height:1.3}
+.row .d{font-variant-numeric:tabular-nums lining-nums;text-align:right;color:var(--ink2);font-size:13px;white-space:nowrap}
+.track{position:relative;height:16px}
+.track::before{content:"";position:absolute;left:0;right:0;top:7.5px;height:1px;background:var(--line)}
+.track .seg{position:absolute;top:6.5px;height:3px;border-radius:2px}
+.track .dot{position:absolute;top:3px;width:10px;height:10px;border-radius:50%;margin-left:-5px;border:2px solid var(--bg)}
+.track .dot.a{background:var(--muted)}
+.bar-row{display:grid;grid-template-columns:minmax(110px,230px) 1fr 58px;gap:12px;align-items:center;font-size:13.5px;padding:3px 0}
+.bar-row .b{height:13px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px}
+.bar-row .v{text-align:right;font-variant-numeric:tabular-nums lining-nums;color:var(--ink2);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:30px 48px}
+.fw{width:100%;border-collapse:collapse;font-size:13.5px}
+.fw th{font-weight:500;color:var(--muted);font-size:12px;text-align:left;padding:4px 6px;border-bottom:1px solid var(--ink);white-space:nowrap}
+.fw td{padding:5px 6px;border-bottom:1px solid var(--soft);vertical-align:middle}
+.fw th:first-child,.fw td:first-child{padding-left:0}
+.fw td.t{font-weight:600;white-space:nowrap}
+.fw td.n{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;color:var(--ink2)}
+.fw tbody tr{cursor:pointer}.fw tbody tr:hover{background:var(--soft)}
+.zbar{display:inline-block;height:10px;border-radius:0 3px 3px 0;vertical-align:middle;margin-right:6px}
+.tag{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tag.k-theme{border-style:dashed}
+.tag.k-after{border-color:var(--ink2);color:var(--ink);font-weight:600}
+.scroll-x{overflow-x:auto}
+.lookup{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.lookup input{flex:1 1 220px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+ul.plain{margin:0;padding-left:1.1em;font-size:14px;color:var(--ink2);max-width:66ch}
+ul.plain li{margin-bottom:5px}
+.cloud{position:relative;width:100%}
+.cloud svg{display:block;width:100%;height:auto}
+.cloud text{font-family:var(--body);font-weight:650;cursor:pointer}
+.cloud text:hover{text-decoration:underline}
+.cloud-title{display:flex;align-items:baseline;gap:8px}
+.cloud-title i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#n-net-wrap{max-width:940px}
+#n-net .edge{stroke:var(--muted)}
+#n-net .node{cursor:pointer}
+#n-net.focus .node:not(.on),#n-net.focus .nlabel:not(.on){opacity:.18}
+#n-net.focus .edge:not(.on){opacity:.04!important}
+#n-net.focus .edge.on{stroke:var(--ink);opacity:.75!important}
+@media (max-width:860px){
+  .sec,.sec.wide>header{grid-template-columns:minmax(0,1fr)}
+  .sec{padding:26px 0 28px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 16px}
+  .brand{font-size:20px}
+  nav.tabs{gap:0 20px}
+  .row{grid-template-columns:1fr 1fr 56px}.bar-row{grid-template-columns:1fr 1fr 48px}
+  .paper-head{grid-template-columns:40px minmax(0,1fr);gap:0 10px}.ptitle{font-size:18px}
+  .pdetail{margin-left:50px}.pdetail dl{grid-template-columns:1fr}.pdetail dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">ICA Papers Explorer <span>(2018–2026)</span></div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#search" data-view="search">Search</a>
+    <a href="#overview" data-view="overview">Overview</a>
+    <a href="#chatgpt" data-view="chatgpt">Before and after ChatGPT</a>
+    <a href="#network" data-view="network">Collaboration</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<div class="view" id="view-search">
+  <h1 class="vh">Search papers</h1>
+  <form class="searchbar" id="s-form" role="search">
+    <input type="search" id="q" autocomplete="off" aria-label="Search papers">
+    <select id="f-year" aria-label="Year"></select>
+    <select id="f-div" aria-label="Division"></select>
+    <button class="btn" type="button" id="btn-random">Random paper</button>
+  </form>
+  <div class="chips" id="s-chips"></div>
+  <div class="resultbar">
+    <div class="count" id="s-count"></div>
+    <div class="yearbars" id="s-years"></div>
+  </div>
+  <ol class="papers" id="s-list"></ol>
+  <div class="more"><button class="btn" id="btn-more" hidden></button></div>
+</div>
+
+<div class="view" id="view-overview">
+  <h1 class="vh">Overview</h1>
+  <section class="sec">
+    <header><h2>Papers per conference</h2><p>The number of papers listed in each year's program.</p></header>
+    <div class="body" id="o-scale"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Division share of all papers</h2><p>Each division's share of all papers in 2018–2019 (grey dot) and in 2025–2026 (coloured dot). The number on the right is the change in percentage points.</p></header>
+    <div class="body">
+      <div class="legend"><span><i style="background:var(--muted)"></i>2018–2019</span><span><i style="background:var(--up)"></i>2025–2026, up</span><span><i style="background:var(--down)"></i>2025–2026, down</span></div>
+      <div class="rows" id="o-div"></div>
+    </div>
+  </section>
+  <section class="sec">
+    <header><h2>Map of divisions</h2><p>Divisions whose paper titles use similar words sit close together. Bigger circles have more papers, and darker circles have more papers with AI in the title (2024–2026).</p></header>
+    <div class="body" id="o-map"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Distinctive words by division</h2><p>Words that are much more common in this division's titles than in the titles of all other divisions.</p><p>A longer bar means a bigger gap. The number is the percentage of the division's titles that have the word.</p></header>
+    <div class="body">
+      <div class="controls" style="margin-bottom:14px"><label>Division <select id="o-divsel"></select></label></div>
+      <div id="o-divwords"></div>
+    </div>
+  </section>
+  <section class="sec">
+    <header><h2>Peak years of words</h2><p>Each row is a word and each column is a year. A darker cell means more titles used the word that year, measured against the word's own best year.</p></header>
+    <div class="body" id="o-heat"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Platforms mentioned in titles</h2><p>Share of papers that mention each platform in the title. Every panel uses the same scale, so heights can be compared.</p></header>
+    <div class="body"><div class="grid-sm" id="o-plat"></div></div>
+  </section>
+  <section class="sec">
+    <header><h2>Where authors work</h2><p>Share of papers with at least one author working in each place, 2018–2025 (the 2026 data has no country). Each panel has its own scale, so compare shapes, not heights.</p></header>
+    <div class="body"><div class="grid-sm" id="o-geo"></div></div>
+  </section>
+  <section class="sec">
+    <header><h2>Authorship and titles</h2><p>How papers are written, year by year. The axes do not start at zero.</p></header>
+    <div class="body"><div class="grid-sm four" id="o-style"></div></div>
+  </section>
+</div>
+
+<div class="view" id="view-chatgpt">
+  <h1 class="vh">Title words before and after ChatGPT</h1>
+  <section class="sec">
+    <header><h2>AI terms in titles</h2><p>Share of papers with an AI word in the title: AI, artificial intelligence, ChatGPT, GPT, LLM, generative, chatbot, deepfake, language model or conversational agent. Papers to the right of the line were submitted after ChatGPT came out.</p></header>
+    <div class="body" id="g-ai"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Comparison</h2><p>Pick the two periods to compare. The charts below update when you change this.</p></header>
+    <div class="body">
+      <div class="controls">
+        <label>Periods <select id="g-preset"></select></label>
+        <label>Terms <select id="g-kind"></select></label>
+        <label><input type="checkbox" id="g-notheme" checked> Hide conference-theme words</label>
+        <label><input type="checkbox" id="g-nocovid"> Hide pandemic words</label>
+        <label><input type="checkbox" id="g-nonai"> Non-AI papers only</label>
+      </div>
+      <p class="note" id="g-summary"></p>
+    </div>
+  </section>
+  <section class="sec wide">
+    <header><h2>Fading and emerging words</h2><div><p>A bigger word is one whose share of titles changed more between the two periods, not one that is more common. Click a word to see its trend year by year.</p></div></header>
+    <div class="body two">
+      <div><div class="cloud-title"><i style="background:var(--down)"></i><h3>Fading</h3></div><div class="cloud" id="g-cloud-down"></div></div>
+      <div><div class="cloud-title"><i style="background:var(--up)"></i><h3>Emerging</h3></div><div class="cloud" id="g-cloud-up"></div></div>
+    </div>
+  </section>
+  <section class="sec wide">
+    <header><h2>Largest changes</h2><div><p>The 25 words that fell the most and the 25 that rose the most. Each row shows how often the word appeared in titles before and after. The label at the end of the row says when the change began.</p><dl class="keys">
+      <dt><span class="tag">pandemic</span></dt><dd>peaked in 2021–2022</dd>
+      <dt><span class="tag">already falling / rising</span></dt><dd>was already moving before 2024</dd>
+      <dt><span class="tag k-after">since 2024</span></dt><dd>changed mainly from 2024 on</dd>
+      <dt><span class="tag k-theme">theme</span></dt><dd>the theme of one year's conference</dd>
+    </dl></div></header>
+    <div class="body two">
+      <div class="scroll-x"><h3>25 largest declines</h3><table class="fw" id="g-down"></table></div>
+      <div class="scroll-x"><h3>25 largest rises</h3><table class="fw" id="g-up"></table></div>
+    </div>
+  </section>
+  <section class="sec">
+    <header><h2>Every term, before against after</h2><p>Each dot is one word. The further right it sits, the more titles used it before; the higher it sits, the more titles use it after.</p><p>Words above the diagonal line rose and words below it fell. Coloured dots are changes with |z| &gt; 2.58, the usual cut-off for p &lt; .01. Both axes are log scales.</p></header>
+    <div class="body">
+      <div class="legend"><span><i style="background:var(--up)"></i>Up, |z| &gt; 2.58</span><span><i style="background:var(--down)"></i>Down, |z| &gt; 2.58</span><span><i style="background:var(--muted)"></i>Smaller change</span></div>
+      <div id="g-scatter"></div>
+    </div>
+  </section>
+  <section class="sec">
+    <header><h2>Look up a term</h2><p>Type any word or two-word phrase to see what share of titles used it each year. The vertical line marks where before ends and after begins.</p></header>
+    <div class="body">
+      <div class="lookup"><input id="g-term" type="search" aria-label="Term"><button class="btn primary" id="g-go" type="button">Show trend</button><button class="btn" id="g-tosearch" type="button">See these papers in Search</button></div>
+      <div class="chips" id="g-chips"></div>
+      <div id="g-lookup" style="margin-top:18px"></div>
+    </div>
+  </section>
+  <section class="sec">
+    <header><h2>Words that appear alongside AI</h2><p>Which other words tend to appear in a title that mentions AI? These words are much more common in AI titles than in all other titles (2024–2026).</p><p>A longer bar means a bigger gap. The number is the percentage of AI titles that have the word.</p></header>
+    <div class="body" id="g-aico"></div>
+  </section>
+  <section class="sec">
+    <header><h2>AI-titled papers by division</h2><p>Share of each division's 2024–2026 papers with an AI word in the title. The 16 highest are shown.</p></header>
+    <div class="body" id="g-div"></div>
+  </section>
+  <section class="sec">
+    <header><h2>AI-sounding words in titles</h2><p>Words often associated with AI-written text. Each chart shows the percentage of titles that use the word each year.</p><p>All charts use the same scale. The vertical line separates 2023 from 2024.</p></header>
+    <div class="body"><div class="grid-sm" id="g-style"></div></div>
+  </section>
+  <section class="sec">
+    <header><h2>Method</h2></header>
+    <div class="body"><ul class="plain">
+      <li>Everything here is based on paper titles. Abstracts could not be used because only the 2026 program has them.</li>
+      <li>"Share" means the percentage of that year's papers with the word in the title. A word used twice in one title still counts once.</li>
+      <li>The z-score tells you how certain it is that a word really became more or less common, and not just by chance. The further from zero, the more certain. Above 2.58 or below −2.58 is the usual cut-off for p &lt; .01.</li>
+      <li>How z is calculated: the log-odds ratio between the two periods, divided by its standard error, with a prior worth 100 papers.</li>
+      <li>Rare words are left out. A word or two-word phrase must appear at least 12 times across the nine years.</li>
+      <li>Why the split is at 2024: ChatGPT was released on 30 November 2022, and ICA papers are submitted in early November of the year before the conference. So the 2023 papers were written before ChatGPT, and 2024 is the first conference after it.</li>
+    </ul></div>
+  </section>
+</div>
+
+<div class="view" id="view-network">
+  <h1 class="vh">Collaboration between institutions</h1>
+  <section class="sec wide">
+    <header><h2>Co-authorship between institutions</h2><div><p id="n-note"></p>
+      <div class="legend" style="margin-top:8px"><span><i style="background:var(--c1)"></i>North America</span><span><i style="background:var(--c2)"></i>Europe</span><span><i style="background:var(--c3)"></i>Asia-Pacific and other</span></div></div></header>
+    <div class="body" id="n-net-wrap"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Most shared papers</h2><p>The 15 pairs of institutions that wrote the most papers together over the nine years.</p></header>
+    <div class="body" id="n-pairs"></div>
+  </section>
+  <section class="sec">
+    <header><h2>Most papers</h2><p>The 20 institutions with the most papers. A paper counts once for each institution on it.</p></header>
+    <div class="body" id="n-inst"></div>
+  </section>
+</div>
+
+<footer class="foot"><span>2018–2025 extracted with an LLM (not manually verified yet); 2026 from the ScholarOne export. Only the 2026 papers have abstracts.</span></footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script src="stats.js"></script>
+<script>
+(function(){
+"use strict";
+const S=window.ICA_STATS, Y=S.years, N=S.N, NY=Y.length;
+const TERM=new Map(S.terms.map(r=>[r[0],r.slice(1)]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const pct=(v,d)=>v.toFixed(d===undefined?(v<1?2:1):d)+'%';
+const $=id=>document.getElementById(id);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const share=(c,idx,Nv)=>{Nv=Nv||N;return 100*sum(idx.map(i=>c[i]))/sum(idx.map(i=>Nv[i]))};
+const yshare=c=>c.map((v,i)=>100*v/N[i]);
+const P_=n=>n+(String(n)==='1'?' paper':' papers');
+const CITY=['Prague','Washington, DC','Online','Online','Paris','Toronto','Gold Coast','Denver','Cape Town'];
+const city=i=>CITY[i];
+
+/* ---------- tooltip ---------- */
+const tip=$('tip');
+function showTip(e){const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+  tip.textContent=t.getAttribute('data-tip');tip.style.display='block';
+  const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+  if(x+r.width>innerWidth-8)x=e.clientX-r.width-10; if(y+r.height>innerHeight-8)y=e.clientY-r.height-10;
+  tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'}
+document.addEventListener('mousemove',showTip);document.addEventListener('click',showTip);
+document.addEventListener('scroll',()=>{tip.style.display='none'},true);
+
+/* ---------- chart builders ---------- */
+function niceMax(v){if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p}
+function barSVG(vals,o){
+  const W=o.w||640,H=o.h||250,Lm=38,R=10,T=22,B=o.sub?44:26,iw=W-Lm-R,ih=H-T-B,max=niceMax(Math.max(...vals)*1.05),bw=Math.min(24,iw/vals.length*0.5);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')}">`;
+  for(let k=0;k<=4;k++){const v=max*k/4,y=T+ih-ih*k/4;s+=`<line class="grid" x1="${Lm}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${Lm-6}" y="${y+3.5}" text-anchor="end">${o.tick?o.tick(v):fmt(v)}</text>`}
+  vals.forEach((v,i)=>{const cx=Lm+iw*(i+.5)/vals.length,h=ih*v/max,y=T+ih-h,slot=iw/vals.length;
+    if(h>=5)s+=`<path d="M${cx-bw/2},${T+ih} V${y+4} q0,-4 4,-4 H${cx+bw/2-4} q4,0 4,4 V${T+ih} Z" fill="var(--accent)"/>`;
+    else s+=`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${Math.max(h,1)}" fill="var(--accent)"/>`;
+    if(!o.labelIdx||o.labelIdx.includes(i))s+=`<text class="val" x="${cx}" y="${y-5}" text-anchor="middle">${o.fmt(v)}</text>`;
+    s+=`<text x="${cx}" y="${T+ih+15}" text-anchor="middle">${Y[i]}</text>`;
+    if(o.sub)s+=`<text x="${cx}" y="${T+ih+29}" text-anchor="middle" style="font-size:9.5px">${esc(o.sub[i])}</text>`;
+    s+=`<rect class="hit" x="${cx-slot/2}" y="${T}" width="${slot}" height="${ih+B}" data-tip="${esc(o.tip(v,i))}"/>`});
+  if(o.cutAfter!==undefined){const x=Lm+iw*(o.cutAfter+1)/vals.length;s+=`<line x1="${x}" x2="${x}" y1="${T-8}" y2="${T+ih}" stroke="var(--ink2)" stroke-width="1"/><text x="${x-5}" y="${T-1}" text-anchor="end" style="fill:var(--ink2)">${esc(o.cutLabel||'')}</text>`}
+  return s+'</svg>'}
+function lineSVG(vals,o){
+  const W=o.w||200,H=o.h||96,Lm=o.big?38:o.spark?3:6,R=o.big?14:o.spark?6:8,T=o.big?16:o.spark?5:8,B=o.big?24:o.spark?4:16,iw=W-Lm-R,ih=H-T-B,n=vals.length,max=o.max||niceMax(Math.max(...vals)*1.05||1);
+  const X=i=>Lm+iw*i/(n-1),Yp=v=>T+ih-ih*Math.min(v,max)/max,col=o.color||'var(--accent)';
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label||'')}">`;
+  if(o.big){for(let k=0;k<=4;k++){const v=max*k/4,y=T+ih-ih*k/4;s+=`<line class="grid" x1="${Lm}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${Lm-6}" y="${y+3.5}" text-anchor="end">${pct(v,max<2?2:1)}</text>`}}
+  else if(!o.spark)s+=`<line class="grid" x1="${Lm}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}"/><line class="grid" x1="${Lm}" x2="${W-R}" y1="${T}" y2="${T}"/>`;
+  if(o.cut!==undefined){const x=(X(o.cut)+X(o.cut+1))/2;s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}" stroke="var(--muted)" stroke-width="1"/>`}
+  const pts=vals.map((v,i)=>`${X(i).toFixed(1)},${Yp(v).toFixed(1)}`);
+  s+=`<path d="M${Lm},${T+ih} L${pts.join(' L')} L${X(n-1)},${T+ih} Z" fill="${col}" opacity=".10"/><path d="M${pts.join(' L')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(n-1)}" cy="${Yp(vals[n-1])}" r="${o.spark?3:4}" fill="${col}" stroke="var(--surface)" stroke-width="${o.spark?1:2}"/>`;
+  const yrs=o.years||Y;
+  vals.forEach((v,i)=>{const sl=iw/(n-1);
+    s+=`<rect class="hit" x="${X(i)-sl/2}" y="0" width="${sl}" height="${H}" data-tip="${esc(o.tip?o.tip(v,i):yrs[i]+': '+pct(v))}"/><circle class="hov" cx="${X(i)}" cy="${Yp(v)}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2" opacity="0" pointer-events="none"/>`;
+    if(!o.spark&&(o.big||i===0||i===n-1))s+=`<text x="${X(i)}" y="${H-(o.big?6:3)}" text-anchor="${o.big?'middle':i===0?'start':'end'}">${o.big?yrs[i]:"'"+String(yrs[i]).slice(2)}</text>`});
+  return s+'</svg>'}
+function smallMultiples(el,items,o){
+  o=o||{};const max=o.max||niceMax(Math.max(...items.map(it=>Math.max(...it.vals)))*1.05);
+  el.innerHTML=items.map(it=>`<div class="sm"><h3>${esc(it.name)}<span>${esc(it.right!==undefined?it.right:pct(it.vals[it.vals.length-1]))}</span></h3>${lineSVG(it.vals,{max:o.free?undefined:max,years:o.years,cut:o.cut,color:it.color,label:it.name,tip:(v,i)=>(o.years||Y)[i]+': '+pct(v)+(it.counts?' ('+P_(it.counts[i])+')':'')})}</div>`).join('')}
+function termItem(t,name){const c=TERM.get(t)||new Array(NY).fill(0);return {name:name||t,vals:yshare(c),counts:c}}
+function barRows(el,rows){ // rows: [{name, w(0..1), v, tip}]
+  el.innerHTML=rows.map(r=>`<div class="bar-row" data-tip="${esc(r.tip)}"><div>${esc(r.name)}</div><div><div class="b" style="width:${Math.max(0,r.w*100)}%"></div></div><div class="v">${esc(r.v)}</div></div>`).join('')}
+// greedy label placement: returns true if the box is free and reserves it
+function freeBox(boxes,x,y,w,h){for(const b of boxes){if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false}boxes.push([x,y,w,h]);return true}
+const measure=(()=>{const c=document.createElement('canvas').getContext('2d');return (t,px,wt)=>{c.font=`${wt||400} ${px}px "Libre Franklin","Helvetica Neue",Arial,sans-serif`;return c.measureText(t).width}})();
+
+/* ============================ OVERVIEW ============================ */
+let ovBound=false;
+function renderOverview(){
+  const total=sum(N);
+  const iMax=N.indexOf(Math.max(...N)),iMin=N.indexOf(Math.min(...N));
+  
+  $('o-scale').innerHTML=barSVG(N,{fmt:fmt,sub:Y.map((y,i)=>city(i)),label:'Papers per conference',
+    tip:(v,i)=>`${Y[i]} · ${city(i)}\n${P_(fmt(v))}, ${fmt(S.sessions[i])} sessions\nTheme: ${S.meta[i][1]}`});
+
+  const early=[0,1],late=[NY-2,NY-1];
+  const rows=S.divs.map((d,k)=>({d,a:share(S.divYear[k],early),b:share(S.divYear[k],late)})).filter(r=>r.d!=='ICA-wide / other').sort((x,y)=>(y.b-y.a)-(x.b-x.a));
+  const mx=niceMax(Math.max(...rows.map(r=>Math.max(r.a,r.b))));
+  $('o-div').innerHTML=rows.map(r=>{const up=r.b>=r.a,col=up?'var(--up)':'var(--down)',l=Math.min(r.a,r.b)/mx*100,w=Math.abs(r.b-r.a)/mx*100;
+    return `<div class="row" data-tip="${esc(r.d)}\n2018–2019: ${pct(r.a,1)}\n2025–2026: ${pct(r.b,1)}"><div class="nm">${esc(r.d)}</div><div class="track"><span class="seg" style="left:${l}%;width:${w}%;background:${col}"></span><span class="dot a" style="left:${r.a/mx*100}%"></span><span class="dot" style="left:${r.b/mx*100}%;background:${col}"></span></div><div class="d">${(up?'+':'−')+Math.abs(r.b-r.a).toFixed(1)} pts</div></div>`}).join('');
+  
+
+  drawDivMap();
+
+  const sel=$('o-divsel'),keep=sel.value;
+  sel.innerHTML=S.divs.map((d,k)=>d==='ICA-wide / other'?'':`<option value="${k}">${esc(d)}</option>`).join('');
+  function divWords(){const tt=S.divTop[+sel.value],mz=Math.max(...tt.map(t=>t[1]));
+    barRows($('o-divwords'),tt.map(t=>({name:t[0],w:t[1]/mz,v:t[2]+'%',tip:`${t[0]}\nThis division: ${t[2]}%\nOther divisions: ${t[3]}%\nz = ${t[1]}`})))}
+  sel.onchange=divWords;sel.value=keep||S.divs.indexOf('Journalism Studies');divWords();
+
+  drawHeat();
+
+  const plats=[['facebook','Facebook'],['twitter','Twitter'],['instagram','Instagram'],['youtube','YouTube'],['tiktok','TikTok'],['douyin','Douyin'],['weibo','Weibo'],['wechat','WeChat']];
+  smallMultiples($('o-plat'),plats.map(p=>termItem(p[0],p[1])));
+  
+
+  const gy=Y.slice(0,NY-1),Ng=N.slice(0,NY-1);
+  const want=[['USA','United States'],['CHINA','Mainland China'],['GERMANY','Germany'],['NETHERLANDS','Netherlands'],['UNITED KINGDOM','United Kingdom'],['HONG KONG','Hong Kong'],['SINGAPORE','Singapore'],['AUSTRALIA','Australia']];
+  const cm=new Map(S.countries);const items=want.map(c=>{const v=cm.get(c[0]);return {name:c[1],vals:v.map((x,i)=>100*x/Ng[i]),counts:v}});
+  smallMultiples($('o-geo'),items,{years:gy,free:true});
+  
+
+  const T=S.team,St=S.style;
+  $('o-style').innerHTML=[['Authors per paper',T.map(t=>t[0]),v=>v.toFixed(2)],['Solo-authored papers',T.map(t=>t[1]),v=>pct(v,1)],['Titles with a colon',St.map(t=>t[1]),v=>pct(v,1)],['Words per title',St.map(t=>t[0]),v=>v.toFixed(1)]]
+    .map(a=>{const lo=Math.min(...a[1]),hi=Math.max(...a[1]),pad=(hi-lo)*.25,base=Math.max(0,lo-pad);
+      return `<div class="sm"><h3>${a[0]}<span>${a[2](a[1][NY-1])}</span></h3>${lineSVG(a[1].map(v=>v-base),{max:hi+pad-base,tip:(v,i)=>Y[i]+': '+a[2](a[1][i]),label:a[0]})}</div>`}).join('');
+  
+  
+}
+function shortDiv(d){return d.replace(/ Communication$/,'').replace(/^Communication and /,'Comm. & ').replace('Communication','Comm.').replace(' Studies','').replace('Instructional and Developmental','Instructional & Dev.').replace('Children, Adolescents and Media','Children & Media').replace('Activism, Comm. and Social Justice','Activism & Social Justice').replace('Global Comm. and Social Change','Global Comm.').replace('Philosophy, Theory and Critique','Philosophy & Theory').replace('Ethnicity and Race in Comm.','Ethnicity & Race')}
+function drawDivMap(){
+  const W=680,H=470,pad=46,M=S.divMap,boxes=[];
+  const X=v=>pad+v*(W-2*pad-40),Yv=v=>pad+v*(H-2*pad),Rr=n=>4+Math.sqrt(n)/3.6,maxAI=Math.max(...M.map(m=>m[4]));
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of divisions">`,lab='';
+  const order=M.map((m,i)=>i).sort((a,b)=>M[b][1]-M[a][1]);
+  order.forEach(i=>{const m=M[i];boxes.push([X(m[2])-Rr(m[1]),Yv(m[3])-Rr(m[1]),2*Rr(m[1]),2*Rr(m[1])])});
+  order.forEach(i=>{const m=M[i],x=X(m[2]),y=Yv(m[3]),r=Rr(m[1]),op=(0.14+0.86*Math.sqrt(m[4]/maxAI)).toFixed(2);
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--accent)" fill-opacity="${op}" stroke="var(--accent)" stroke-width="1.2" data-tip="${esc(m[0])}\n${P_(fmt(m[1]))}\nAI-titled papers 2024–26: ${m[4]}%\nClosest vocabulary: ${esc(m[5].join(' · '))}"/>`;
+    const nm=shortDiv(m[0]),tw=measure(nm,10.5)+4,th=13;
+    const tries=[[x+r+3,y-th/2,'start'],[x-r-3-tw,y-th/2,'end'],[x-tw/2,y-r-th-1,'middle'],[x-tw/2,y+r+1,'middle']];
+    for(const t of tries){if(t[0]>2&&t[0]+tw<W-2&&t[1]>2&&t[1]+th<H-2&&freeBox(boxes,t[0],t[1],tw,th)){lab+=`<text class="lbl" x="${(t[2]==='start'?t[0]+2:t[2]==='end'?t[0]+tw-2:t[0]+tw/2).toFixed(1)}" y="${(t[1]+10).toFixed(1)}" text-anchor="${t[2]}">${esc(nm)}</text>`;break}}});
+  $('o-map').innerHTML=s+lab+'</svg>'}
+function drawHeat(){
+  const terms=S.life,W=680,rh=17,Lm=128,T=22,cw=(W-Lm-8)/NY,H=T+rh*terms.length+6;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Peak years of words">`;
+  Y.forEach((y,i)=>{s+=`<text x="${Lm+cw*(i+.5)}" y="14" text-anchor="middle">${y}</text>`});
+  terms.forEach((t,r)=>{const c=TERM.get(t),sh=yshare(c),mx=Math.max(...sh),y=T+r*rh;
+    s+=`<text class="lbl" x="${Lm-8}" y="${y+rh-5}" text-anchor="end">${esc(t)}</text>`;
+    sh.forEach((v,i)=>{s+=`<rect x="${(Lm+cw*i+1).toFixed(1)}" y="${y+1}" width="${(cw-2).toFixed(1)}" height="${rh-2}" rx="2" fill="var(--accent)" fill-opacity="${(0.04+0.96*Math.pow(v/mx,1.15)).toFixed(3)}" data-tip="${esc(t)} · ${Y[i]}\n${pct(v)} (${P_(c[i])})"/>`})});
+  $('o-heat').innerHTML=s+'</svg>'}
+
+/* ============================ CHATGPT ============================ */
+const PRESETS={A:[[0,1,2,3,4,5],[6,7,8]],B:[[0,1,2,3,4],[5,6,7,8]],C:[[0,1],[6,7,8]]};
+const THEME=new Set(S.themeWords.concat(['open science','open access','open communication','essential work','global human']));
+function kindOf(t,c){
+  if(THEME.has(t))return 'theme';
+  const s=idx=>sum(idx.map(i=>c[i]))/sum(idx.map(i=>N[i]));let pk=0;c.forEach((v,i)=>{if(v/N[i]>c[pk]/N[pk])pk=i});
+  if((pk===3||pk===4)&&s([3,4])>3*Math.max(s([0,1]),1e-9))return 'covid';
+  return null}
+function tagOf(t,c,dir){
+  const k=kindOf(t,c);if(k==='theme')return ['theme','theme'];if(k==='covid')return ['covid','pandemic'];
+  const s=idx=>sum(idx.map(i=>c[i]))/sum(idx.map(i=>N[i])),e=s([0,1]),m=s([4,5]);
+  if(dir<0)return m<0.75*e?['before','already falling']:['after','since 2024'];
+  return (m>1.33*e||(e===0&&m>0))?['before','already rising']:['after','since 2024']}
+let CMP=null;
+function compare(){
+  const [pre,post]=PRESETS[$('g-preset').value||'A'],kind=$('g-kind').value||'all',noTheme=$('g-notheme').checked,noCovid=$('g-nocovid').checked,nonAI=$('g-nonai').checked;
+  const Nv=nonAI?S.N2:N,n1=sum(pre.map(i=>Nv[i])),n2=sum(post.map(i=>Nv[i])),tot=sum(Nv),k=100,out=[];
+  for(const row of S.terms){const t=row[0],full=row.slice(1);
+    if(kind!=='all'&&String(t.split(' ').length)!==kind)continue;
+    if(noTheme||noCovid){const kd=kindOf(t,full);if((noTheme&&kd==='theme')||(noCovid&&kd==='covid'))continue}
+    const c=(nonAI&&S.terms2[t])||full;
+    const y1=sum(pre.map(i=>c[i])),y2=sum(post.map(i=>c[i])),p=sum(c)/tot,a=k*p,b=k*(1-p);
+    const d=Math.log((y2+a)/(n2-y2+b))-Math.log((y1+a)/(n1-y1+b)),z=d/Math.sqrt(1/(y1+a)+1/(n1-y1+b)+1/(y2+a)+1/(n2-y2+b));
+    out.push({t,z,a:100*y1/n1,b:100*y2/n2,c:full})}
+  out.sort((x,y)=>x.z-y.z);
+  const pick=(arr,n)=>{const res=[];for(const r of arr){const w=r.t.split(' ');
+      if(res.some(o=>{const ow=o.t.split(' ');return w.every(x=>ow.includes(x))||ow.every(x=>w.includes(x))}))continue;
+      res.push(r);if(res.length===n)break}return res};
+  CMP={out,down:pick(out,45),up:pick(out.slice().reverse(),45),pre,post};
+  drawTables();drawClouds();drawScatter();
+  const nd=out.filter(r=>r.z<-2.58).length,nu=out.filter(r=>r.z>2.58).length;
+  $('g-summary').textContent=`${fmt(out.length)} words compared: ${nd} fell and ${nu} rose. Only changes with |z| > 2.58 are counted. That is the usual cut-off for p < .01.`;
+}
+const tipOf=r=>`${r.t}\nBefore ${pct(r.a)} → after ${pct(r.b)}\nz = ${(r.z>0?'+':'−')+Math.abs(r.z).toFixed(1)}`;
+function drawTables(){
+  const mz=Math.max(Math.abs(CMP.down[0].z),Math.abs(CMP.up[0].z)),cut=CMP.post[0]-1;
+  const table=(rows,dir)=>`<thead><tr><th>Term</th><th>Before → after</th><th>z</th><th>By year</th><th></th></tr></thead><tbody>`+rows.slice(0,25).map(r=>{const tg=tagOf(r.t,r.c,dir);
+    return `<tr data-term="${esc(r.t)}"><td class="t">${esc(r.t)}</td><td class="n">${pct(r.a)} → ${pct(r.b)}</td><td class="n"><span class="zbar" style="width:${Math.max(3,Math.abs(r.z)/mz*40)}px;background:${dir<0?'var(--down)':'var(--up)'}"></span>${(r.z>0?'+':'−')+Math.abs(r.z).toFixed(1)}</td><td style="min-width:84px;width:92px">${lineSVG(yshare(r.c),{w:92,h:30,spark:true,color:dir<0?'var(--down)':'var(--up)',cut:cut,label:r.t,tip:(v,i)=>r.t+'  '+Y[i]+': '+pct(v)})}</td><td><span class="tag k-${tg[0]}">${tg[1]}</span></td></tr>`}).join('')+'</tbody>';
+  $('g-down').innerHTML=table(CMP.down,-1);$('g-up').innerHTML=table(CMP.up,1)}
+function cloudSVG(el,rows,color,zmax){
+  const W=Math.max(280,Math.min(520,el.clientWidth||480)),H=Math.round(W*0.74),cx=W/2,cy=H/2,boxes=[],scale=W/480;
+  let s='';
+  rows.forEach((r,idx)=>{const rel=Math.pow(Math.abs(r.z)/zmax,0.6),fs=Math.max(10,(7+33*rel)*scale),tw=measure(r.t,fs,650)+3,th=fs*0.92;
+    for(let a=0;a<5000;a+=1){const ang=a*0.19,rad=0.62*ang*scale,x=cx+rad*Math.cos(ang)*1.3-tw/2,y=cy+rad*Math.sin(ang)-th/2;
+      if(x<1||y<1||x+tw>W-1||y+th>H-1)continue;
+      if(freeBox(boxes,x,y,tw,th)){s+=`<text x="${(x+tw/2).toFixed(1)}" y="${(y+th*0.82).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="${color}" fill-opacity="${(0.55+0.45*rel).toFixed(2)}" data-term="${esc(r.t)}" data-tip="${esc(tipOf(r))}">${esc(r.t)}</text>`;break}}});
+  const y0=boxes.length?Math.max(0,Math.min(...boxes.map(b=>b[1]))-6):0,y1=boxes.length?Math.min(H,Math.max(...boxes.map(b=>b[1]+b[3]))+8):H;
+  el.innerHTML=`<svg viewBox="0 ${y0.toFixed(0)} ${W} ${(y1-y0).toFixed(0)}" role="img" aria-label="word cloud">`+s+'</svg>'}
+function drawClouds(){if(!CMP)return;const zmax=Math.max(Math.abs(CMP.down[0].z),Math.abs(CMP.up[0].z));
+  cloudSVG($('g-cloud-down'),CMP.down,'var(--down)',zmax);cloudSVG($('g-cloud-up'),CMP.up,'var(--up)',zmax)}
+function drawScatter(){
+  const W=680,H=460,Lm=52,R=16,T=14,B=40,lo=0.02,hi=12,lx=v=>Math.log10(Math.min(hi,Math.max(lo,v)));
+  const X=v=>Lm+(lx(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(W-Lm-R),Yp=v=>H-B-(lx(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(H-T-B);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Share before and after">`;
+  [0.02,0.1,0.5,2,10].forEach(v=>{const lab=(v===0.02?'≤':'')+v+'%';s+=`<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H-B}"/><line class="grid" x1="${Lm}" x2="${W-R}" y1="${Yp(v)}" y2="${Yp(v)}"/><text x="${X(v)}" y="${H-B+14}" text-anchor="middle">${lab}</text><text x="${Lm-6}" y="${Yp(v)+3.5}" text-anchor="end">${lab}</text>`});
+  s+=`<line x1="${X(lo)}" y1="${Yp(lo)}" x2="${X(hi)}" y2="${Yp(hi)}" stroke="var(--muted)" stroke-width="1"/>`;
+  s+=`<text x="${(Lm+W-R)/2}" y="${H-6}" text-anchor="middle">Share before</text><text transform="translate(12 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">Share after</text>`;
+  const sig=[],ns=[];CMP.out.forEach(r=>(Math.abs(r.z)>2.58?sig:ns).push(r));
+  ns.forEach(r=>{s+=`<circle cx="${X(r.a).toFixed(1)}" cy="${Yp(r.b).toFixed(1)}" r="2.2" fill="var(--muted)" fill-opacity=".28"/>`});
+  sig.sort((a,b)=>Math.abs(a.z)-Math.abs(b.z)).forEach(r=>{s+=`<circle cx="${X(r.a).toFixed(1)}" cy="${Yp(r.b).toFixed(1)}" r="4" fill="${r.z>0?'var(--up)':'var(--down)'}" stroke="var(--surface)" stroke-width="1" data-term="${esc(r.t)}" data-tip="${esc(tipOf(r))}" style="cursor:pointer"/>`});
+  const boxes=[];CMP.up.slice(0,14).concat(CMP.down.slice(0,14)).forEach(r=>{const x=X(r.a),y=Yp(r.b),tw=measure(r.t,10.5)+4;
+    const tries=r.z>0?[[x-tw-6,y-12,'end'],[x+6,y-12,'start'],[x-tw-6,y+2,'end']]:[[x+6,y-2,'start'],[x+6,y-14,'start'],[x-tw-6,y-2,'end']];
+    for(const t of tries){if(t[0]>Lm&&t[0]+tw<W-2&&t[1]>T&&freeBox(boxes,t[0],t[1],tw,13)){s+=`<text class="lbl" x="${(t[2]==='start'?t[0]:t[0]+tw).toFixed(1)}" y="${(t[1]+10).toFixed(1)}" text-anchor="${t[2]}">${esc(r.t)}</text>`;break}}});
+  $('g-scatter').innerHTML=s+'</svg>'}
+function lookup(raw){
+  let t=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');if(!t)return;
+  t=t.replace('covid-19','covid').replace('artificial intelligence','ai');
+  let c=TERM.get(t);
+  if(!c&&t.endsWith('ies')&&TERM.get(t.slice(0,-3)+'y')){t=t.slice(0,-3)+'y';c=TERM.get(t)}
+  if(!c&&t.endsWith('s')&&TERM.get(t.slice(0,-1))){t=t.slice(0,-1);c=TERM.get(t)}
+  $('g-term').value=t;
+  if(!c){$('g-lookup').innerHTML=`<p class="sub">${`"${esc(t)}" appears fewer than 12 times in nine years of titles and is not in the vocabulary. Use "See these papers in Search" instead.`}</p>`;return}
+  const v=yshare(c),[pre,post]=PRESETS[$('g-preset').value||'A'],a=share(c,pre),b=share(c,post);
+  $('g-lookup').innerHTML=`<h3>${esc(t)}</h3><p class="sub">${fmt(sum(c))} papers. Before ${pct(a)}, after ${pct(b)}${a>0?' (×'+(b/a).toFixed(2)+')':''}.</p>`+lineSVG(v,{w:640,h:240,big:true,cut:post[0]-1,label:t,tip:(x,i)=>`${Y[i]}: ${pct(x)} (${c[i]} / ${fmt(N[i])})`});
+}
+let gBound=false;
+function renderChatGPT(){
+  const ai=S.aiYear.map((v,i)=>100*v/N[i]);
+  $('g-ai').innerHTML=barSVG(ai,{fmt:v=>pct(v,1),tick:v=>v.toFixed(0)+'%',cutAfter:5,cutLabel:'submitted after ChatGPT →',label:'Share of papers with an AI term in the title',
+    tip:(v,i)=>`${Y[i]}: ${pct(v,1)}\n${S.aiYear[i]} / ${fmt(N[i])}`});
+  const ps=$('g-preset'),pk=ps.value||'A',ks=$('g-kind'),kk=ks.value||'all';
+  ps.innerHTML=`<option value="A">2018–2023 vs 2024–2026 (by submission date)</option><option value="B">2018–2022 vs 2023–2026 (by conference date)</option><option value="C">2018–2019 vs 2024–2026 (skip the pandemic years)</option>`;ps.value=pk;
+  ks.innerHTML=`<option value="all">Words and phrases</option><option value="1">Single words</option><option value="2">Two-word phrases</option>`;ks.value=kk;
+  $('g-term').placeholder='Type a word or two-word phrase, e.g. privacy, social media';
+  if(!gBound){gBound=true;
+    ['g-preset','g-kind','g-notheme','g-nocovid','g-nonai'].forEach(id=>$(id).addEventListener('change',()=>{compare();if($('g-term').value)lookup($('g-term').value)}));
+    $('view-chatgpt').addEventListener('click',e=>{const el=e.target.closest('[data-term]');if(el){lookup(el.getAttribute('data-term'));$('g-lookup').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+    $('g-go').onclick=()=>lookup($('g-term').value);$('g-term').addEventListener('keydown',e=>{if(e.key==='Enter')lookup($('g-term').value)});
+    $('g-tosearch').onclick=()=>{const t=$('g-term').value.trim();if(!t)return;goSearch(t.includes(' ')?'"'+t+'"':t)};
+    let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if($('view-chatgpt').classList.contains('on'))drawClouds()},200)})}
+  compare();
+  
+  
+  smallMultiples($('g-style'),['navigating','unveiling','shaping','unpacking','leveraging','insight','lens','bridging'].map(t=>termItem(t)),{cut:5});
+  const mz=S.aiCo[0][1];barRows($('g-aico'),S.aiCo.map(t=>({name:t[0],w:t[1]/mz,v:t[2]+'%',tip:`${t[0]}\nAI papers: ${t[2]}%\nOther papers: ${t[3]}%\nz = ${t[1]}`})));
+  const dv=S.divs.map((d,k)=>({d,a:S.divAI[k][0],n:S.divAI[k][1],p:S.divAI[k][1]?100*S.divAI[k][0]/S.divAI[k][1]:0})).filter(r=>r.d!=='ICA-wide / other'&&r.n>=40).sort((x,y)=>y.p-x.p);
+  barRows($('g-div'),dv.slice(0,16).map(r=>({name:r.d,w:r.p/100,v:pct(r.p,0),tip:`${r.d}\n2024–2026: ${r.a} / ${r.n}`})));
+  
+  const chips=$('g-chips');chips.innerHTML=`<span>For example:</span>`;['privacy','social media','polarization','influencer','climate','podcast','journalism','virtual reality','chinese','mental health'].forEach(t=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=t;b.onclick=()=>lookup(t);chips.appendChild(b)});
+  lookup($('g-term').value||'privacy');
+}
+
+/* ============================ NETWORK ============================ */
+function renderNetwork(){
+  const nodes=S.net.nodes,edges=S.net.edges,W=720,H=600,pad=40,col=['var(--c1)','var(--c2)','var(--c3)'];
+  const X=v=>pad+v*(W-2*pad-60),Yv=v=>pad+v*(H-2*pad),Rr=n=>4+Math.sqrt(n)/2.2,wmax=edges[0][2];
+  const nb=nodes.map(()=>[]);edges.forEach(e=>{nb[e[0]].push([e[1],e[2]]);nb[e[1]].push([e[0],e[2]])});
+  let s=`<svg class="chart" id="n-net" viewBox="0 0 ${W} ${H}" role="img" aria-label="Institution collaboration network">`;
+  edges.forEach((e,i)=>{const a=nodes[e[0]],b=nodes[e[1]];s+=`<line class="edge" data-a="${e[0]}" data-b="${e[1]}" x1="${X(a[4]).toFixed(1)}" y1="${Yv(a[5]).toFixed(1)}" x2="${X(b[4]).toFixed(1)}" y2="${Yv(b[5]).toFixed(1)}" stroke-width="${(0.6+4.5*e[2]/wmax).toFixed(2)}" style="opacity:${(0.14+0.5*Math.sqrt(e[2]/wmax)).toFixed(2)}"/>`});
+  const boxes=[],order=nodes.map((n,i)=>i).sort((a,b)=>nodes[b][1]-nodes[a][1]);let lab='';
+  order.forEach(i=>{const n=nodes[i];boxes.push([X(n[4])-Rr(n[1]),Yv(n[5])-Rr(n[1]),2*Rr(n[1]),2*Rr(n[1])])});
+  order.forEach(i=>{const n=nodes[i],x=X(n[4]),y=Yv(n[5]),r=Rr(n[1]);
+    const partners=nb[i].sort((a,b)=>b[1]-a[1]).slice(0,5).map(p=>nodes[p[0]][0]+' ('+p[1]+')').join('\n');
+    s+=`<circle class="node" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col[n[2]]}" stroke="var(--surface)" stroke-width="2" data-tip="${esc(n[0])}\n${P_(fmt(n[1]))}${partners?'\n'+'Top partners'+':\n'+esc(partners):''}"/>`;
+    const nm=n[0].replace(/^U of /,'').replace(/ U$/,''),tw=measure(nm,10)+4,th=12;
+    const tries=[[x+r+2,y-th/2,'start'],[x-r-2-tw,y-th/2,'end'],[x-tw/2,y+r+1,'middle'],[x-tw/2,y-r-th-1,'middle']];
+    for(const t of tries){if(t[0]>2&&t[0]+tw<W-2&&t[1]>2&&t[1]+th<H-2&&freeBox(boxes,t[0],t[1],tw,th)){lab+=`<text class="lbl nlabel" data-i="${i}" x="${(t[2]==='start'?t[0]+2:t[2]==='end'?t[0]+tw-2:t[0]+tw/2).toFixed(1)}" y="${(t[1]+9.5).toFixed(1)}" text-anchor="${t[2]}" style="font-size:10px;pointer-events:none">${esc(nm)}</text>`;break}}});
+  $('n-net-wrap').innerHTML=s+lab+'</svg>';
+  const svg=$('n-net');
+  function focus(i){svg.classList.add('focus');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const set=new Set([i].concat(nb[i].map(p=>p[0])));
+    svg.querySelectorAll('.node,.nlabel').forEach(e=>{if(set.has(+e.dataset.i))e.classList.add('on')});
+    svg.querySelectorAll('.edge').forEach(e=>{if(+e.dataset.a===i||+e.dataset.b===i)e.classList.add('on')})}
+  svg.addEventListener('mouseover',e=>{const n=e.target.closest('.node');if(n)focus(+n.dataset.i)});
+  svg.addEventListener('click',e=>{const n=e.target.closest('.node');if(n)focus(+n.dataset.i);else svg.classList.remove('focus')});
+  svg.addEventListener('mouseleave',()=>svg.classList.remove('focus'));
+  $('n-note').textContent=`Of the 60 institutions with the most papers, the ${nodes.length} that share at least 6 papers with another one. A thicker line means more shared papers and a bigger circle more papers. Hover or tap a circle to see its partners.`;
+  const pm=edges[0][2];barRows($('n-pairs'),edges.slice(0,15).map(e=>({name:nodes[e[0]][0].replace(/^U of /,'')+' – '+nodes[e[1]][0].replace(/^U of /,''),w:e[2]/pm,v:String(e[2]),tip:`${nodes[e[0]][0]}\n${nodes[e[1]][0]}\n${P_(e[2])}`})));
+  const mi=S.insts[0][1];barRows($('n-inst'),S.insts.map(r=>({name:r[0],w:r[1]/mi,v:fmt(r[1]),tip:`${r[0]}\n${P_(fmt(r[1]))}\n${Y.map((y,i)=>y+': '+r[2][i]).join('  ')}`})));
+  
+  
+}
+
+/* ============================ SEARCH ============================ */
+let D=null,HAY=null,results=[],shown=0,sessFilter=-1,sBound=false;
+const PAGE=30;
+function goSearch(q){$('q').value=q;sessFilter=-1;$('f-year').value='';$('f-div').value='';location.hash='search';runSearch();scrollTo(0,0)}
+function drawSearchStatic(){
+  $('q').placeholder='Author, title word, institution or division';
+  if(!D){$('s-count').textContent='Loading papers…';return}
+  const fy=$('f-year'),fd=$('f-div'),ky=fy.value,kd=fd.value;
+  fy.innerHTML=`<option value="">All years</option>`+Y.map(y=>`<option>${y}</option>`).join('');fy.value=ky;
+  fd.innerHTML=`<option value="">All divisions</option>`+D.divs.map((d,i)=>`<option value="${i}">${esc(d)}</option>`).join('');fd.value=kd;
+  
+  const chips=$('s-chips');chips.innerHTML=`<span>Try:</span>`;['misinformation','TikTok','generative AI','"climate change"','parasocial','Amsterdam','scoping review'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=()=>{$('q').value=t;sessFilter=-1;runSearch()};chips.appendChild(b)});
+}
+function initSearch(){
+  D=window.ICA_PAPERS;const P=D.papers;
+  HAY=P.map(p=>(p[1]+' | '+p[2].join(' ; ')+' | '+p[3].map(i=>i<0?'':D.insts[i]).join(' ; ')+' | '+D.divs[p[5]]+' | '+D.sessions[p[6]][0]).toLowerCase());
+  drawSearchStatic();
+  let timer;$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{sessFilter=-1;runSearch()},140)});
+  $('s-form').addEventListener('submit',e=>{e.preventDefault();runSearch()});
+  $('f-year').onchange=$('f-div').onchange=()=>{sessFilter=-1;runSearch()};
+  $('btn-random').onclick=()=>{const pool=results.length?results:P.map((_,i)=>i);const i=pool[Math.floor(Math.random()*pool.length)];$('s-list').innerHTML=paperHTML(i);$('btn-more').hidden=true;toggle($('s-list').querySelector('.paper-head'));$('s-count').innerHTML=`One paper drawn at random from <b class="num">${fmt(pool.length)}</b>`+` · <button class="linkbtn" id="back">Back to the list</button>`;$('back').onclick=runSearch};
+  $('btn-more').onclick=()=>renderMore();
+  $('s-list').addEventListener('click',e=>{
+    const a=e.target.closest('[data-q]');if(a){e.stopPropagation();$('q').value=a.dataset.q;sessFilter=-1;runSearch();scrollTo(0,$('s-form').offsetTop-70);return}
+    const s=e.target.closest('[data-sess]');if(s){sessFilter=+s.dataset.sess;$('q').value='';$('f-year').value='';$('f-div').value='';runSearch();scrollTo(0,$('s-form').offsetTop-70);return}
+    const ab=e.target.closest('[data-abs]');if(ab){loadAbstract(+ab.dataset.abs,ab);return}
+    const h=e.target.closest('.paper-head');if(h)toggle(h)});
+  runSearch();
+}
+function parseQuery(q){const out=[];q.toLowerCase().replace(/"([^"]+)"|(\S+)/g,(m,a,b)=>{out.push(a||b)});return out.filter(Boolean)}
+function runSearch(){
+  if(!D)return;const P=D.papers,terms=parseQuery($('q').value.replace(/[“”]/g,'"')),fy=$('f-year').value,fd=$('f-div').value;
+  results=[];const yc=new Array(NY).fill(0);
+  for(let i=0;i<P.length;i++){const p=P[i];
+    if(sessFilter>=0&&p[6]!==sessFilter)continue;if(fy&&p[0]!==+fy)continue;if(fd!==''&&p[5]!==+fd)continue;
+    const h=HAY[i];let ok=true;for(const t of terms){if(h.indexOf(t)<0){ok=false;break}}
+    if(ok){results.push(i);yc[p[0]-Y[0]]++}}
+  const any=terms.length||fy||fd!==''||sessFilter>=0;
+  if(any)results.sort((a,b)=>P[b][0]-P[a][0]);
+  let label=(`<b class="num">${fmt(results.length)}</b> `+(results.length===1?(any?'paper matches':'paper'):(any?'papers match':'papers')));
+  if(sessFilter>=0)label+=` · Same session: ${esc(D.sessions[sessFilter][0])} <button class="linkbtn" id="clr">clear</button>`;
+  $('s-count').innerHTML=label;const clr=$('clr');if(clr)clr.onclick=()=>{sessFilter=-1;runSearch()};
+  const mx=Math.max(1,...yc);
+  $('s-years').innerHTML=fy?'':yc.map((v,i)=>`<div data-tip="${Y[i]}: ${fmt(v)} of ${fmt(N[i])} papers that year${any?' ('+pct(100*v/N[i])+')':''}"><b>${fmt(v)}</b><i style="height:${Math.round(40*v/mx)}px"></i><span>'${String(Y[i]).slice(2)}</span></div>`).join('');
+  $('s-list').innerHTML='';shown=0;renderMore();
+  if(!results.length)$('s-list').innerHTML=`<li style="padding:16px">No papers match. All search words must appear, so try fewer words or check the spelling.</li>`;
+}
+function paperHTML(i){const p=D.papers[i],s=D.sessions[p[6]];
+  return `<li><button class="paper-head" type="button" aria-expanded="false" data-i="${i}"><span class="yr">${p[0]}</span><span class="pbody"><span class="ptitle">${esc(p[1])}</span><span class="pauth">${esc(p[2].slice(0,8).join(', '))+(p[2].length>8?' and others ('+p[2].length+' authors)':'')}</span><span class="pmeta">${esc(D.divs[p[5]])}${D.types[s[1]]?', '+esc(D.types[s[1]]):''}</span></span></button></li>`}
+function renderMore(){const list=$('s-list');let html='';const end=Math.min(results.length,shown+PAGE);for(let k=shown;k<end;k++)html+=paperHTML(results[k]);list.insertAdjacentHTML('beforeend',html);shown=end;const b=$('btn-more');b.hidden=shown>=results.length;if(!b.hidden)b.textContent=`Show ${Math.min(PAGE,results.length-shown)} more (${fmt(results.length-shown)} left)`}
+function toggle(h){const li=h.parentNode,open=h.getAttribute('aria-expanded')==='true';
+  if(open){h.setAttribute('aria-expanded','false');const d=li.querySelector('.pdetail');if(d)d.remove();return}
+  h.setAttribute('aria-expanded','true');const p=D.papers[+h.dataset.i],s=D.sessions[p[6]],sep='; ';
+  const who=p[4]?p[2].map((a,k)=>`<button class="linkbtn" data-q="&quot;${esc(a)}&quot;">${esc(a)}</button>`+(p[3][k]>=0?' ('+esc(D.insts[p[3][k]])+')':'')).join(sep)
+                :p[2].map(a=>`<button class="linkbtn" data-q="&quot;${esc(a)}&quot;">${esc(a)}</button>`).join(sep);
+  let html=`<div class="pdetail"><dl><dt>Authors</dt><dd>${who||'(not listed in the program)'}</dd>`;
+  if(!p[4]&&p[3].length)html+=`<dt>Institutions</dt><dd>${p[3].map(i=>esc(D.insts[i])).join(sep)}</dd>`;
+  html+=`<dt>Session</dt><dd><button class="linkbtn" data-sess="${p[6]}">${esc(s[0])}</button></dd>`;
+  const when=[s[2],s[3],s[4]].filter(Boolean).join(' · ');if(when)html+=`<dt>When, where</dt><dd>${esc(when)}</dd>`;
+  html+=`<dt>Division</dt><dd>${esc(D.divs[p[5]])} · ${p[0]} ${esc(city(p[0]-Y[0]))}</dd></dl>`;
+  html+=p[7]>=0?`<p style="margin:12px 0 0"><button class="btn" data-abs="${p[7]}">Show abstract</button></p>`:(p[0]<2026?`<p class="note">The 2018–2025 programs do not include abstracts.</p>`:'');
+  li.insertAdjacentHTML('beforeend',html+'</div>')}
+const absWait={};
+function loadAbstract(idx,btn){const chunk=Math.floor(idx/380),show=()=>{const a=window.ICA_ABS[chunk][idx%380];const d=document.createElement('div');d.className='abs';d.textContent=a;btn.parentNode.replaceWith(d)};
+  if(window.ICA_ABS&&window.ICA_ABS[chunk])return show();
+  btn.textContent='Loading…';btn.disabled=true;
+  if(absWait[chunk]){absWait[chunk].push(show);return}
+  absWait[chunk]=[show];const s=document.createElement('script');s.src='abs-'+chunk+'.js';
+  s.onload=()=>{absWait[chunk].forEach(f=>f());delete absWait[chunk]};
+  s.onerror=()=>{btn.textContent='Could not load the abstract; click to retry';btn.disabled=false;delete absWait[chunk]};document.head.appendChild(s)}
+
+/* ============================ ROUTER + LANGUAGE ============================ */
+const VIEWS=['search','overview','chatgpt','network'];let done={};
+function route(){let v=location.hash.replace('#','');if(!VIEWS.includes(v))v='search';
+  VIEWS.forEach(n=>$('view-'+n).classList.toggle('on',n===v));
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.view===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='overview'&&!done.o){done.o=1;renderOverview()}
+  if(v==='chatgpt'&&!done.g){done.g=1;renderChatGPT()}
+  if(v==='network'&&!done.n){done.n=1;renderNetwork()}
+  tip.style.display='none'}
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const ff=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('400 11px "Libre Franklin"'),document.fonts.load('650 20px "Libre Franklin"')]).catch(()=>{}):Promise.resolve();
+Promise.race([ff,new Promise(r=>setTimeout(r,1800))]).then(()=>{drawSearchStatic();route()});
+const ps=document.createElement('script');ps.src='papers.js';ps.onload=initSearch;
+ps.onerror=()=>{$('s-count').textContent='Could not load the papers. Please reload the page.'};document.head.appendChild(ps);
+})();
+</script>
+</body>
+</html>
