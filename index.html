@@ -625,7 +625,21 @@ function drawSearchStatic(){
 }
 function initSearch(){
   D=window.ICA_PAPERS;const P=D.papers;
-  HAY=P.map(p=>(p[1]+' | '+p[2].join(' ; ')+' | '+p[3].map(i=>i<0?'':D.insts[i]).join(' ; ')+' | '+D.divs[p[5]]+' | '+D.sessions[p[6]][0]).toLowerCase());
+  // Names: 2026 lists authors by initial ("M. Wojcieszak"). So that either form finds every paper,
+  // full names are also indexed by initial, and a 2026 initial is indexed under the full name when
+  // exactly one earlier author with that initial and surname worked at one of the paper's institutions.
+  const abbr=n=>{const m=/^([A-Za-z])\.(?:\s*[A-Za-z]\.)*\s+(.+)$/.exec(n.trim());return m?m[1].toLowerCase()+'|'+m[2].toLowerCase():null};
+  const keysOf=n=>{const t=n.trim().split(/\s+/);if(t.length<2)return [];const i=t[0][0].toLowerCase();return [...new Set([i+'|'+t.slice(1).join(' ').toLowerCase(),i+'|'+t[t.length-1].toLowerCase()])]};
+  const ib=D.insts.map(x=>x.replace(/,\s*[A-Z][A-Z .\-’'()&,]+$/,'').toLowerCase());
+  const byKey=new Map(),instOf=new Map();
+  P.forEach(p=>p[2].forEach(a=>{if(abbr(a))return;
+    keysOf(a).forEach(k=>{if(!byKey.has(k))byKey.set(k,new Set());byKey.get(k).add(a)});
+    if(!instOf.has(a))instOf.set(a,new Set());p[3].forEach(i=>{if(i>=0)instOf.get(a).add(ib[i])})}));
+  HAY=P.map(p=>{let extra='';const here=new Set(p[3].filter(i=>i>=0).map(i=>ib[i]));
+    p[2].forEach(a=>{const k=abbr(a);
+      if(k){const c=[...(byKey.get(k)||[])].filter(f=>[...instOf.get(f)].some(x=>here.has(x)));if(c.length===1)extra+=' ; '+c[0]}
+      else keysOf(a).forEach(q=>{const j=q.indexOf('|');extra+=' ; '+q.slice(0,j)+'. '+q.slice(j+1)})});
+    return (p[1]+' | '+p[2].join(' ; ')+extra+' | '+p[3].map(i=>i<0?'':D.insts[i]).join(' ; ')+' | '+D.divs[p[5]]+' | '+D.sessions[p[6]][0]).toLowerCase()});
   drawSearchStatic();
   let timer;$('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{sessFilter=-1;runSearch()},140)});
   $('s-form').addEventListener('submit',e=>{e.preventDefault();runSearch()});
